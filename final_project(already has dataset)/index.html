@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>2022-2023 NBA Team's Stats Data Visualization</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        .tooltip {
+            position: absolute;
+            text-align: center;
+            padding: 4px;
+            background: lightsteelblue;
+            border: 0px;
+            border-radius: 8px;
+            pointer-events: none;
+            opacity: 0;
+        }
+        .tooltip1 {
+            position: absolute;
+            text-align: center;
+            padding: 4px;
+            background: rgb(222, 186, 176);
+            border: 0px;
+            border-radius: 8px;
+            pointer-events: none;
+            opacity: 0;
+        }
+        #showAllPlayers {
+            position: absolute;
+            top: 80%;          
+            right: 58%;      
+            padding: 15px;    
+            background-color: #4CAF50; 
+            color: white;       
+            font-size: 10px;
+            border: none;      
+            border-radius: 5px; 
+            cursor: pointer; 
+        }
+        #radarChart {
+            position: absolute;
+            top: 0;
+            right: 10%;
+        }
+        #winbar-plot {
+            position: absolute;
+            bottom: 0;
+            right: 3%;
+        }
+    </style>
+</head>
+<body>
+    <div id="scatter-plot"></div>
+    <svg id="radarChart" width="600" height="600"></svg>
+    <svg id="winbar-plot"width="900" height="300"></svg>
+    <script src="nba_scatter.js"></script>
+    <script src="nba_radar.js"></script>
+    <script src="nba_winbar.js"></script>
+    <button id="showAllPlayers">RESET</button>
+</body>
+</html>

@@ -1,0 +1,13 @@
+1.We use D3 "V7" version.
+
+2.Install Live Server in vscode.
+
+3.You can directly "Open with live server" in "index.html".
+
+4."Player Salary and Performance chart" and "Team Location on US map" are in nba_scatter.js.
+
+5."Radar Chart" is in nba_radar.js.
+
+6."WIN/LOSS% Bar Chart" is in nba_winbar.js.
+
+7.View mode : The screen resolution is 1920*1080 and scaling the web page to 90% will be the most comfortable viewing mode.
