@@ -83,6 +83,17 @@
             padding-bottom: 6px;
         }
 
+        .chart-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 8px;
+        }
+
+        .chart-actions button {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
         #scatter-plot, #radarChart, #winbar-plot, #player-comparison {
             min-height: 320px;
         }
@@ -281,22 +292,34 @@
         <div class="dashboard">
             <div class="chart-card">
                 <h2>球員薪資與表現分析</h2>
+                <div class="chart-actions">
+                    <button class="download-chart" data-target="#scatter-plot" data-name="scatter-plot">下載圖表</button>
+                </div>
                 <div id="scatter-plot"></div>
             </div>
 
             <div class="chart-card">
                 <h2>球隊統計數據雷達圖</h2>
+                <div class="chart-actions">
+                    <button class="download-chart" data-target="#radarChart" data-name="radar-chart">下載圖表</button>
+                </div>
                 <div id="radarChart"></div>
             </div>
 
             <div class="chart-card" id="winbar-plot-card">
                 <h2>球隊勝率</h2>
+                <div class="chart-actions">
+                    <button class="download-chart" data-target="#winbar-plot" data-name="win-rate">下載圖表</button>
+                </div>
                 <div id="winbar-plot"></div>
             </div>
         </div>
 
         <div class="chart-card" style="grid-column: 1 / -1; margin-top: 20px;">
             <h2>球員數據比較</h2>
+            <div class="chart-actions">
+                <button class="download-chart" data-target="#player-comparison" data-name="player-comparison">下載圖表</button>
+            </div>
             <p style="color: var(--muted-text); margin-bottom: 15px; font-size: 14px;">
                 在散點圖上點擊球員圓點來選擇球員，可跨球隊選擇多位球員進行比較
             </p>
@@ -305,6 +328,9 @@
         
         <div class="chart-card" style="grid-column: 1 / -1; margin-top: 20px;">
             <h2>球隊與球員表現分析</h2>
+            <div class="chart-actions">
+                <button class="download-chart" data-target="#team-player-analysis" data-name="team-player-analysis">下載圖表</button>
+            </div>
             <div id="team-player-analysis"></div>
         </div>
     </div>
@@ -328,6 +354,62 @@
                         .html("<p style='font-size: 18px;'>點擊散點圖上的球員即可查看詳細資料</p><p style='font-size: 14px; margin-top: 10px;'>可選取多位球員進行比較</p>");
                 }
             });
+        });
+
+        function downloadSvgAsPng(svgEl, filename) {
+            const svg = svgEl.cloneNode(true);
+            const { width, height } = svgEl.getBoundingClientRect();
+            svg.setAttribute("width", width);
+            svg.setAttribute("height", height);
+
+            const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+            rect.setAttribute("width", "100%");
+            rect.setAttribute("height", "100%");
+            rect.setAttribute("fill", getComputedStyle(document.documentElement).getPropertyValue("--primary-color") || "#121212");
+            svg.insertBefore(rect, svg.firstChild);
+
+            const serializer = new XMLSerializer();
+            const svgString = serializer.serializeToString(svg);
+            const img = new Image();
+            const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+            const url = URL.createObjectURL(svgBlob);
+
+            img.onload = function() {
+                const canvas = document.createElement("canvas");
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0);
+                URL.revokeObjectURL(url);
+                canvas.toBlob(function(blob) {
+                    const link = document.createElement("a");
+                    link.href = URL.createObjectURL(blob);
+                    link.download = filename + ".png";
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                });
+            };
+            img.src = url;
+        }
+
+        function downloadChartsInContainer(containerSelector, baseName) {
+            const container = document.querySelector(containerSelector);
+            if (!container) return;
+            const svgs = container.querySelectorAll("svg");
+            if (!svgs.length) return;
+            svgs.forEach((svg, index) => {
+                const name = svgs.length > 1 ? `${baseName}-${index + 1}` : baseName;
+                downloadSvgAsPng(svg, name);
+            });
+        }
+
+        document.addEventListener("click", function(event) {
+            const button = event.target.closest(".download-chart");
+            if (!button) return;
+            const target = button.getAttribute("data-target");
+            const name = button.getAttribute("data-name") || "chart";
+            downloadChartsInContainer(target, name);
         });
     </script>
 </body>
