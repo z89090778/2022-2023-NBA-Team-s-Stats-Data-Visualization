@@ -1,60 +1,338 @@
-<!DOCTYPE html>
-<html>
+﻿<!DOCTYPE html>
+<html lang="zh-TW">
 <head>
-    <title>2022-2023 NBA Team's Stats Data Visualization</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2022-2023 NBA 球隊數據視覺化儀表板</title>
     <script src="https://d3js.org/d3.v7.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet">
     <style>
-        .tooltip {
-            position: absolute;
-            text-align: center;
-            padding: 4px;
-            background: lightsteelblue;
-            border: 0px;
-            border-radius: 8px;
-            pointer-events: none;
-            opacity: 0;
+        :root {
+            --primary-color: #121212;
+            --secondary-color: #1b1b1b;
+            --accent-color: #f4b400;
+            --accent-strong: #ffce4a;
+            --text-color: #e0e0e0;
+            --muted-text: #a8a8a8;
+            --border-color: #2c2c2c;
         }
-        .tooltip1 {
-            position: absolute;
-            text-align: center;
-            padding: 4px;
-            background: rgb(222, 186, 176);
-            border: 0px;
-            border-radius: 8px;
-            pointer-events: none;
-            opacity: 0;
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: radial-gradient(1200px 600px at 20% -10%, #1f1f1f 0%, var(--primary-color) 60%);
+            min-height: 100vh;
+            padding: 12px;
+            color: var(--text-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 12px 10px;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            color: var(--accent-color);
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.7);
+        }
+
+        .header p {
+            font-size: 0.95em;
+            color: var(--muted-text);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .chart-card {
+            background-color: var(--secondary-color);
+            border-radius: 15px;
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+        }
+
+        .chart-card h2 {
+            color: var(--accent-color);
+            margin-bottom: 12px;
+            font-size: 1.2em;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 6px;
+        }
+
+        #scatter-plot, #radarChart, #winbar-plot, #player-comparison {
+            min-height: 320px;
+        }
+        
+        #winbar-plot{
+            grid-column: 1 / -1;
+            width: 100%;
+            height: auto;
+        }
+
+        .controls {
+            background-color: var(--secondary-color);
+            border-radius: 15px;
+            padding: 14px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .controls h3 {
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+
+        .controls .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .controls label {
+            color: var(--muted-text);
+            font-size: 14px;
+        }
+
+        .controls select {
+            background: var(--primary-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 14px;
+            min-width: 160px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-strong));
+            color: var(--primary-color);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(244, 180, 0, 0.2);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(242, 169, 0, 0.3);
+        }
+        
         #showAllPlayers {
-            position: absolute;
-            top: 80%;          
-            right: 58%;      
-            padding: 15px;    
-            background-color: #4CAF50; 
-            color: white;       
-            font-size: 10px;
-            border: none;      
-            border-radius: 5px; 
-            cursor: pointer; 
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-strong));
+            color: var(--primary-color);
+            font-size: 14px;
+            padding: 10px 18px;
         }
-        #radarChart {
-            position: absolute;
-            top: 0;
-            right: 10%;
+
+        .stats-summary {
+            background-color: var(--secondary-color);
+            border-radius: 15px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border-color);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
         }
-        #winbar-plot {
+
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+            background: var(--primary-color);
+            border-radius: 10px;
+        }
+
+        .stat-item h4 {
+            font-size: 0.9em;
+            color: var(--accent-color);
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .stat-item .value {
+            font-size: 1.4em;
+            font-weight: 700;
+        }
+
+        .tooltip, .tooltip1 {
             position: absolute;
-            bottom: 0;
-            right: 3%;
+            text-align: center;
+            padding: 10px;
+            background: rgba(18, 18, 18, 0.95);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            pointer-events: none;
+            opacity: 0;
+            font-size: 14px;
+            z-index: 1000;
+            transition: opacity 0.3s ease;
+        }
+
+        #player-comparison table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+        }
+
+        #player-comparison table th {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            padding: 8px;
+            text-align: left;
+        }
+
+        #player-comparison table td {
+            padding: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        #player-comparison table tr:nth-child(even) {
+            background-color: #202020;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 <body>
-    <div id="scatter-plot"></div>
-    <svg id="radarChart" width="600" height="600"></svg>
-    <svg id="winbar-plot"width="900" height="300"></svg>
+    <div class="container">
+        <div class="header">
+            <h1>2022-2023 NBA 球隊數據視覺化儀表板</h1>
+            <p>探索球隊統計、球員表現與薪資數據，快速掌握賽季重點</p>
+        </div>
+
+        <div class="controls">
+            <h3>球隊選擇</h3>
+            <p style="color: var(--muted-text); margin-bottom: 10px;">在地圖上點擊球隊標記即可篩選，或直接點選球員進行比較。</p>
+            <div class="filter-row">
+                <label for="positionFilter">球員位置</label>
+                <select id="positionFilter">
+                    <option value="ALL">全部位置</option>
+                </select>
+            </div>
+            <div class="button-group">
+                <button id="showAllPlayers">重置 - 顯示所有球員</button>
+            </div>
+            <div id="selected-teams-display" style="margin-top: 15px; padding: 10px; background: var(--primary-color); border-radius: 8px; min-height: 40px;">
+                <span style="color: var(--muted-text);">已選擇球隊：無</span>
+            </div>
+        </div>
+
+        <div class="stats-summary" id="stats-summary">
+            <div class="stat-item">
+                <h4>總球員數</h4>
+                <div class="value" id="total-players">-</div>
+            </div>
+            <div class="stat-item">
+                <h4>平均薪資</h4>
+                <div class="value" id="avg-salary">-</div>
+            </div>
+            <div class="stat-item">
+                <h4>最高薪資</h4>
+                <div class="value" id="max-salary">-</div>
+            </div>
+            <div class="stat-item">
+                <h4>平均表現分數</h4>
+                <div class="value" id="avg-performance">-</div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="chart-card">
+                <h2>球員薪資與表現分析</h2>
+                <div id="scatter-plot"></div>
+            </div>
+
+            <div class="chart-card">
+                <h2>球隊統計數據雷達圖</h2>
+                <div id="radarChart"></div>
+            </div>
+
+            <div class="chart-card" id="winbar-plot-card">
+                <h2>球隊勝率</h2>
+                <div id="winbar-plot"></div>
+            </div>
+        </div>
+
+        <div class="chart-card" style="grid-column: 1 / -1; margin-top: 20px;">
+            <h2>球員數據比較</h2>
+            <p style="color: var(--muted-text); margin-bottom: 15px; font-size: 14px;">
+                在散點圖上點擊球員圓點來選擇球員，可跨球隊選擇多位球員進行比較
+            </p>
+            <div id="player-comparison"></div>
+        </div>
+        
+        <div class="chart-card" style="grid-column: 1 / -1; margin-top: 20px;">
+            <h2>球隊與球員表現分析</h2>
+            <div id="team-player-analysis"></div>
+        </div>
+    </div>
+
     <script src="nba_scatter.js"></script>
     <script src="nba_radar.js"></script>
     <script src="nba_winbar.js"></script>
-    <button id="showAllPlayers">RESET</button>
+    <script src="nba_player_comparison.js"></script>
+    <script src="nba_team_player_analysis.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+            document.addEventListener('playerSelectionChanged', function(e) {
+                if (e.detail.length === 0) {
+                    const container = d3.select("#player-comparison");
+                    container.selectAll("*").remove();
+                    container
+                        .append("div")
+                        .style("text-align", "center")
+                        .style("padding", "50px")
+                        .style("color", "var(--muted-text)")
+                        .html("<p style='font-size: 18px;'>點擊散點圖上的球員即可查看詳細資料</p><p style='font-size: 14px; margin-top: 10px;'>可選取多位球員進行比較</p>");
+                }
+            });
+        });
+    </script>
 </body>
 </html>
+
+
+
+

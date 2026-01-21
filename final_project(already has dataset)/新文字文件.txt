@@ -1,0 +1,30 @@
+git checkout -b feat/T001
+
+你可以用這些方式確認「主分支沒被動到」
+1) 看你現在在哪個分支
+git branch
+
+
+看到 * feat/T001 代表你正在票的分支上，不是在主分支。
+
+2) 切回主分支看是不是沒變
+git switch main
+
+
+或如果你主分支叫 master：
+
+git switch master
+
+
+再看狀態：
+
+git status
+
+
+如果你在 feat/T001 做的改動都有 commit，而且沒有亂改主分支，這裡通常會是乾淨的（nothing to commit）。
+
+3) 比較主分支和票分支差異
+
+在主分支上看差異：
+
+git diff main..feat/T001
